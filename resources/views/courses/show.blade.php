@@ -1,0 +1,8 @@
+@extends('layouts.management')
+@section('title', $course->name)
+@section('content')
+<div class="page-heading"><div><div class="eyebrow">Course catalogue / Program</div><h1>Course details</h1><p>Review the information for this course.</p></div><a class="btn btn-primary" href="{{ route('courses.edit', $course) }}">✎ &nbsp;Edit course</a></div>
+<section class="panel"><div class="detail-head"><div class="avatar">{{ Str::upper(Str::substr($course->name, 0, 1)) }}</div><div><h2>{{ $course->name }}</h2><span class="tag {{ $course->is_active ? 'active' : 'inactive' }}">{{ $course->is_active ? '● Active' : '○ Inactive' }}</span></div></div>
+<div class="detail-grid"><div class="detail-item"><label>Duration</label><p>{{ $course->duration }} {{ Str::plural('week', $course->duration) }}</p></div><div class="detail-item"><label>Course fee</label><p>Rs. {{ number_format((float) $course->fee, 2) }}</p></div><div class="detail-item"><label>Difficulty</label><p><span class="tag">{{ $course->difficulty }}</span></p></div><div class="detail-item"><label>Record created</label><p>{{ $course->created_at->format('F j, Y') }}</p></div><div class="detail-item" style="grid-column:1/-1"><label>Description</label><p>{{ $course->description ?: 'No description provided.' }}</p></div></div>
+<div class="detail-actions"><a class="btn btn-light" href="{{ route('courses.index') }}">← &nbsp;All courses</a><form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Remove this course from the catalogue?')">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">Delete course</button></form></div></section>
+@endsection

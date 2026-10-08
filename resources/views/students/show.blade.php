@@ -1,0 +1,8 @@
+@extends('layouts.management')
+@section('title', $student->name)
+@section('content')
+<div class="page-heading"><div><div class="eyebrow">Student directory / Profile</div><h1>Student details</h1><p>Review the information saved for this student.</p></div><a class="btn btn-primary" href="{{ route('students.edit', $student) }}">✎ &nbsp;Edit student</a></div>
+<section class="panel"><div class="detail-head"><div class="avatar">{{ Str::upper(Str::substr($student->name, 0, 1)) }}</div><div><h2>{{ $student->name }}</h2><span class="person-sub">Student #{{ str_pad($student->id, 4, '0', STR_PAD_LEFT) }}</span></div></div>
+<div class="detail-grid"><div class="detail-item"><label>Email address</label><p><a href="mailto:{{ $student->email }}">{{ $student->email }}</a></p></div><div class="detail-item"><label>Phone number</label><p><a href="tel:{{ $student->phone }}">{{ $student->phone }}</a></p></div><div class="detail-item"><label>Date of birth</label><p>{{ $student->date_of_birth?->format('F j, Y') ?? 'Not provided' }}</p></div><div class="detail-item"><label>Record created</label><p>{{ $student->created_at->format('F j, Y') }}</p></div><div class="detail-item" style="grid-column:1/-1"><label>Address</label><p>{{ $student->address ?: 'Not provided' }}</p></div></div>
+<div class="detail-actions"><a class="btn btn-light" href="{{ route('students.index') }}">← &nbsp;All students</a><form method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('Remove this student from the directory?')">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">Delete student</button></form></div></section>
+@endsection
