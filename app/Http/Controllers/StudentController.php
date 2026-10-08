@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -10,7 +11,7 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
-        $students = Student::query()
+        $students = Student::query()->withCount('courses')
             ->when($request->string('search')->trim()->value(), function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -37,7 +38,10 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        return view('students.show', compact('student'));
+        $student->load('courses');
+        $availableCourses = Course::query()->where('is_active', true)->whereDoesntHave('students', fn ($query) => $query->whereKey($student->id))->orderBy('name')->get();
+
+        return view('students.show', compact('student', 'availableCourses'));
     }
 
     public function edit(Student $student)

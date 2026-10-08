@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\Student;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $courses = Course::query()
+        $courses = Course::query()->withCount('students')
             ->when($request->string('search')->trim()->value(), function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -37,7 +38,12 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
-        return view('courses.show', compact('course'));
+        $course->load('students');
+        $availableStudents = $course->is_active
+            ? Student::query()->whereDoesntHave('courses', fn ($query) => $query->whereKey($course->id))->orderBy('name')->get()
+            : collect();
+
+        return view('courses.show', compact('course', 'availableStudents'));
     }
 
     public function edit(Course $course)

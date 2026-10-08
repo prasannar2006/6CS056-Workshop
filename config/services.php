@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'training_api' => [
+        'token' => env('TRAINING_API_TOKEN'),
+    ],
+
 ];
