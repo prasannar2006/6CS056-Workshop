@@ -31,7 +31,7 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($this->validated($request));
+        $course = Course::create($request->validate($this->rules()));
 
         return redirect()->route('courses.index')->with('success', "{$course->name} was added to the course catalogue.");
     }
@@ -53,7 +53,7 @@ class CourseController extends Controller
 
     public function update(Request $request, Course $course)
     {
-        $course->update($this->validated($request));
+        $course->update($request->validate($this->rules()));
 
         return redirect()->route('courses.show', $course)->with('success', 'Course details were updated.');
     }
@@ -65,15 +65,15 @@ class CourseController extends Controller
         return redirect()->route('courses.index')->with('success', 'Course was removed.');
     }
 
-    private function validated(Request $request): array
+    private function rules(): array
     {
-        return $request->validate([
+        return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'duration' => ['required', 'integer', 'min:1', 'max:520'],
             'fee' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'difficulty' => ['required', 'in:Easy,Medium,Hard'],
             'is_active' => ['required', 'boolean'],
-        ]);
+        ];
     }
 }
