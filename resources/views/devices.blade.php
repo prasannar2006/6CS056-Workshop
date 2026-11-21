@@ -1,4 +1,4 @@
-@extends('layouts.management')
+@extends('layouts.app')
 @section('title', 'Device tools')
 @section('content')
 <div class="page-heading"><div><div class="eyebrow">Browser capabilities</div><h1>Device tools</h1><p>Try the features your device and browser make available.</p></div></div>

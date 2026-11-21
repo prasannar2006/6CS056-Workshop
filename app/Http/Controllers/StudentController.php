@@ -31,7 +31,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        $student = Student::create($this->validated($request));
+        $student = Student::create($request->validate($this->rules()));
 
         return redirect()->route('students.index')->with('success', "{$student->name} was added to the student directory.");
     }
@@ -51,7 +51,7 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $student->update($this->validated($request, $student));
+        $student->update($request->validate($this->rules($student)));
 
         return redirect()->route('students.show', $student)->with('success', 'Student details were updated.');
     }
@@ -63,14 +63,14 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', 'Student was removed.');
     }
 
-    private function validated(Request $request, ?Student $student = null): array
+    private function rules(?Student $student = null): array
     {
-        return $request->validate([
+        return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('students')->ignore($student)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('students')->ignore($student?->id)],
             'phone' => ['required', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
-        ]);
+        ];
     }
 }
