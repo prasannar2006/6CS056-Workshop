@@ -1,6 +1,6 @@
-# Northstar Institute — Workshop 1
+# Northstar Institute — Workshop 2
 
-A Laravel application for maintaining a training institute's student directory and course catalogue. Week 1 keeps these resources independent; course enrollment and the many-to-many relationship are reserved for a later workshop.
+A Laravel application for maintaining a training institute's student directory and course catalogue. Workshop 2 organizes the Week 1 CRUD flow with MVC controllers, resource routes, shared layouts, partials, and reusable Blade components while preserving the existing behavior.
 
 ## Requirements
 
@@ -30,6 +30,10 @@ In another terminal, run `php artisan serve`, then open [http://127.0.0.1:8000](
 
 ## Features
 
+- `StudentController` and `CourseController` handle the seven CRUD actions through resource routes and model binding
+- Validation rules are defined once in each web controller
+- Student and course pages share the application layout, navigation, footer, alert, delete, and form-field components
+- Each resource's create and edit screens reuse one form partial
 - Student create, list, detail, edit, and delete operations
 - Course create, list, detail, edit, and delete operations
 - Many-to-many student/course enrollment, manageable from either record's detail page
@@ -49,6 +53,17 @@ In another terminal, run `php artisan serve`, then open [http://127.0.0.1:8000](
 - Standard Laravel resource routes provide each record's detail, edit, update, and delete actions.
 
 The database migrations are in `database/migrations`. Student fields are name, email, phone, address, and date of birth. Course fields are name, description, duration in weeks, fee, difficulty, and active status.
+
+## Workshop 2 structure
+
+- `app/Http/Controllers/` contains the Student and Course request logic.
+- `routes/web.php` maps resource URLs to controllers without CRUD closures.
+- `resources/views/layouts/app.blade.php` provides the shared page shell.
+- `resources/views/partials/` contains the shared navigation and footer.
+- `resources/views/components/` contains reusable alerts, delete forms, and form fields.
+- `resources/views/students/_form.blade.php` and `resources/views/courses/_form.blade.php` are shared between create and edit pages.
+
+Workshop 2 is developed on the `workshop-2` branch, based on the submitted `Workshop1` branch. This keeps the Week 1 work intact while the MVC and DRY refactor is committed separately.
 
 ## REST API
 
