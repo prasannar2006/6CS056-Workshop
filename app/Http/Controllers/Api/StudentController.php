@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Student\StoreStudentRequest;
+use App\Http\Requests\Student\UpdateStudentRequest;
+use App\Http\Resources\StudentResource;
 use App\Models\Student;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -20,45 +22,34 @@ class StudentController extends Controller
             }))
             ->latest()->paginate(min(max($request->integer('per_page', 15), 1), 100));
 
-        return response()->json($students);
+        return StudentResource::collection($students);
     }
 
-    public function store(Request $request)
+    public function store(StoreStudentRequest $request)
     {
-        $student = Student::create($this->validated($request));
+        $student = Student::create($request->validated());
 
-        return response()->json($student->load('courses'), 201);
+        return (new StudentResource($student->load('courses:id,name')))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Student $student)
     {
-        return response()->json($student->load('courses'));
+        return new StudentResource($student->load('courses:id,name'));
     }
 
-    public function update(Request $request, Student $student)
+    public function update(UpdateStudentRequest $request, Student $student)
     {
-        $student->update($this->validated($request, $student));
+        $student->update($request->validated());
 
-        return response()->json($student->fresh()->load('courses'));
+        return new StudentResource($student->fresh()->load('courses:id,name'));
     }
 
     public function destroy(Student $student)
     {
         $student->delete();
 
-        return response()->json(['message' => 'Student deleted.']);
-    }
-
-    private function validated(Request $request, ?Student $student = null): array
-    {
-        $required = $student ? 'sometimes' : 'required';
-
-        return $request->validate([
-            'name' => [$required, 'string', 'max:255'],
-            'email' => [$required, 'email', 'max:255', Rule::unique('students')->ignore($student)],
-            'phone' => [$required, 'string', 'max:20'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'date_of_birth' => ['nullable', 'date', 'before:today'],
-        ]);
+        return response()->noContent();
     }
 }

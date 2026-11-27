@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "Workshop 3 - Student and Course API",
+    "description": "CRUD requests for the Workshop 3 REST API. Run the Laravel server first, then run this collection in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "studentId", "value": "" },
+    { "key": "courseId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List students",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('Has a data array', () => pm.expect(pm.response.json().data).to.be.an('array'));" ] } }]
+        },
+        {
+          "name": "Create student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Asha Example\",\n  \"email\": \"student-{{$timestamp}}@example.test\",\n  \"phone\": \"9800000000\",\n  \"address\": \"Kathmandu\",\n  \"date_of_birth\": \"2002-03-15\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/students"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 201 Created', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.collectionVariables.set('studentId', body.data.id);", "pm.test('Returns the created student', () => pm.expect(body.data.name).to.eql('Asha Example'));" ] } }]
+        },
+        {
+          "name": "Show student",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students/{{studentId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('ID matches created student', () => pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('studentId'))));" ] } }]
+        },
+        {
+          "name": "Update student",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"phone\": \"9811111111\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/students/{{studentId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('Phone was updated', () => pm.expect(pm.response.json().data.phone).to.eql('9811111111'));" ] } }]
+        },
+        {
+          "name": "Delete student",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/students/{{studentId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 204 No Content', () => pm.response.to.have.status(204));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "List courses",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/courses" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('Has a data array', () => pm.expect(pm.response.json().data).to.be.an('array'));" ] } }]
+        },
+        {
+          "name": "Create course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Laravel Workshop {{$timestamp}}\",\n  \"description\": \"Introduction to Laravel MVC\",\n  \"duration\": 6,\n  \"fee\": 12000,\n  \"difficulty\": \"Easy\",\n  \"is_active\": true\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/courses"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 201 Created', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.collectionVariables.set('courseId', body.data.id);", "pm.test('Returns the created course', () => pm.expect(body.data.difficulty).to.eql('Easy'));" ] } }]
+        },
+        {
+          "name": "Show course",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/courses/{{courseId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('ID matches created course', () => pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('courseId'))));" ] } }]
+        },
+        {
+          "name": "Update course",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fee\": 15000\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/courses/{{courseId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));", "pm.test('Fee was updated', () => pm.expect(pm.response.json().data.fee).to.eql('15000.00'));" ] } }]
+        },
+        {
+          "name": "Delete course",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/courses/{{courseId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 204 No Content', () => pm.response.to.have.status(204));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Validation - invalid student email",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Invalid Student\",\n  \"email\": \"bad-email\",\n  \"phone\": \"9800000000\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/students" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Returns 422 validation response', () => pm.response.to.have.status(422));", "pm.test('Includes an email error', () => pm.expect(pm.response.json().errors).to.have.property('email'));" ] } }]
+    }
+  ]
+}

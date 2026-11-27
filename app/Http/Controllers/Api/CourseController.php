@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Course\StoreCourseRequest;
+use App\Http\Requests\Course\UpdateCourseRequest;
+use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use Illuminate\Http\Request;
 
@@ -17,46 +20,34 @@ class CourseController extends Controller
             ->when($request->has('is_active'), fn ($query) => $query->where('is_active', $request->boolean('is_active')))
             ->latest()->paginate(min(max($request->integer('per_page', 15), 1), 100));
 
-        return response()->json($courses);
+        return CourseResource::collection($courses);
     }
 
-    public function store(Request $request)
+    public function store(StoreCourseRequest $request)
     {
-        $course = Course::create($this->validated($request));
+        $course = Course::create($request->validated());
 
-        return response()->json($course, 201);
+        return (new CourseResource($course))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Course $course)
     {
-        return response()->json($course->load('students:id,name,email'));
+        return new CourseResource($course->load('students:id,name,email'));
     }
 
-    public function update(Request $request, Course $course)
+    public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($this->validated($request, true));
+        $course->update($request->validated());
 
-        return response()->json($course->fresh()->loadCount('students'));
+        return new CourseResource($course->fresh()->loadCount('students'));
     }
 
     public function destroy(Course $course)
     {
         $course->delete();
 
-        return response()->json(['message' => 'Course deleted.']);
-    }
-
-    private function validated(Request $request, bool $partial = false): array
-    {
-        $required = $partial ? 'sometimes' : 'required';
-
-        return $request->validate([
-            'name' => [$required, 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'duration' => [$required, 'integer', 'min:1', 'max:520'],
-            'fee' => [$required, 'numeric', 'min:0', 'max:99999999.99'],
-            'difficulty' => [$required, 'in:Easy,Medium,Hard'],
-            'is_active' => [$required, 'boolean'],
-        ]);
+        return response()->noContent();
     }
 }

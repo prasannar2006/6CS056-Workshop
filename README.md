@@ -65,23 +65,17 @@ The database migrations are in `database/migrations`. Student fields are name, e
 
 Workshop 2 is developed on the `workshop-2` branch, based on the submitted `Workshop1` branch. This keeps the Week 1 work intact while the MVC and DRY refactor is committed separately.
 
-## REST API
+## Workshop 3 REST API
 
-Set a private token in `.env` before using the API. Generate one with:
-
-```bash
-php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
-```
-
-Copy the generated value to `TRAINING_API_TOKEN` in `.env`, then refresh cached configuration if needed with `php artisan config:clear`. Send it as `Authorization: Bearer <token>`. All API routes require the token; if it is unset, the API returns `503` rather than exposing student records.
+The API uses separate Form Request classes for input validation and API Resource classes for JSON output. It follows the assignment's REST routes and status codes and can be tried at `http://127.0.0.1:8000/api` while the local server is running.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET, POST | `/api/students` | List students (supports `search`, `per_page`) or create one |
-| GET, PUT, PATCH, DELETE | `/api/students/{id}` | Read, update, or delete a student |
-| GET, POST | `/api/courses` | List courses (supports `search`, `difficulty`, `is_active`, `per_page`) or create one |
-| GET, PUT, PATCH, DELETE | `/api/courses/{id}` | Read, update, or delete a course |
+| GET, POST | `/api/students` | List or create students |
+| GET, PUT, PATCH, DELETE | `/api/students/{student}` | Read, update, or delete one student |
+| GET, POST | `/api/courses` | List or create courses |
+| GET, PUT, PATCH, DELETE | `/api/courses/{course}` | Read, update, or delete one course |
 | GET | `/api/students/{student}/courses` | List a student's courses |
 | POST, DELETE | `/api/students/{student}/courses/{course}` | Enroll or unenroll a student |
 
-For example, list courses with `curl -H "Authorization: Bearer $TRAINING_API_TOKEN" http://127.0.0.1:8000/api/courses`.
+Use `php artisan route:list --path=api` to see the registered API routes. Example requests, validation rules, response codes, and the Postman testing steps are in [`docs/workshop-3-api.md`](docs/workshop-3-api.md).
