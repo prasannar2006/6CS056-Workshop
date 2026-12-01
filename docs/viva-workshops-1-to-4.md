@@ -115,6 +115,6 @@ php artisan route:list
 php artisan serve
 ```
 
-Open `http://127.0.0.1:8000/register` to create a regular user. To seed the administrator on a migrated local database, run `php artisan db:seed`; the example credentials are in `AdminSeeder.php`.
+Open `http://127.0.0.1:8000/register` to create a regular user. After signup or login, the app opens the Students page. To seed the administrator on a migrated local database, run `php artisan db:seed`; the example credentials are in `AdminSeeder.php`.
 
 Before demonstrating a destructive test, use a disposable local database. Do not clear your existing courses just to test this workshop.
