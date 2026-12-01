@@ -21,7 +21,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Keep Fortify's password reset, verification, and two-factor routes enabled.
     }
 
     /**

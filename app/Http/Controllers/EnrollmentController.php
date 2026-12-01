@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class EnrollmentController extends Controller
@@ -20,13 +21,17 @@ class EnrollmentController extends Controller
             ],
         ]);
 
-        $student->courses()->attach($validated['course_id']);
+        $course = Course::findOrFail($validated['course_id']);
+        Gate::authorize('manage-course', $course);
+
+        $student->courses()->attach($course->id);
 
         return back()->with('success', 'Student enrolled in the course.');
     }
 
     public function unenrollStudent(Student $student, Course $course)
     {
+        Gate::authorize('manage-course', $course);
         $student->courses()->detach($course->id);
 
         return back()->with('success', 'Student was removed from the course.');
@@ -34,6 +39,7 @@ class EnrollmentController extends Controller
 
     public function enrollCourse(Request $request, Course $course)
     {
+        Gate::authorize('manage-course', $course);
         abort_unless($course->is_active, 422, 'This course is not accepting enrollments.');
 
         $validated = $request->validate([
@@ -52,6 +58,7 @@ class EnrollmentController extends Controller
 
     public function unenrollCourse(Course $course, Student $student)
     {
+        Gate::authorize('manage-course', $course);
         $course->students()->detach($student->id);
 
         return back()->with('success', 'Student was removed from the course.');
