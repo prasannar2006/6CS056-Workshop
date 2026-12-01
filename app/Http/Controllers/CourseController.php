@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $courses = Course::query()->withCount('students')
+        $user = $request->user();
+        $courses = Course::query()
+            ->when($user->role !== 'admin', fn ($query) => $query->where('user_id', $user->id))
+            ->withCount('students')
             ->when($request->string('search')->trim()->value(), function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -31,13 +35,14 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $course = $request->user()->courses()->create($request->validate($this->rules()));
 
         return redirect()->route('courses.index')->with('success', "{$course->name} was added to the course catalogue.");
     }
 
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
         $course->load('students');
         $availableStudents = $course->is_active
             ? Student::query()->whereDoesntHave('courses', fn ($query) => $query->whereKey($course->id))->orderBy('name')->get()
@@ -48,11 +53,14 @@ class CourseController extends Controller
 
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
+        Gate::authorize('manage-course', $course);
         $course->update($request->validate($this->rules()));
 
         return redirect()->route('courses.show', $course)->with('success', 'Course details were updated.');
@@ -60,6 +68,7 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
         $course->delete();
 
         return redirect()->route('courses.index')->with('success', 'Course was removed.');
