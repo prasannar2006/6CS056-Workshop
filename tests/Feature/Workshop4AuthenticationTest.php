@@ -14,7 +14,7 @@ it('registers a normal user, hashes the password, and ignores a submitted admin 
         'role' => 'admin',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('students.index'));
     $this->assertAuthenticated();
     $this->assertNotSame($sessionId, session()->getId());
 
@@ -49,7 +49,7 @@ it('logs in with valid credentials and rotates the session id', function () {
     $oldSessionId = session()->getId();
 
     $this->post('/login', ['email' => $user->email, 'password' => 'password123'])
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('students.index'));
 
     $this->assertAuthenticatedAs($user);
     $this->assertNotSame($oldSessionId, session()->getId());

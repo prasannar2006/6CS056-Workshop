@@ -39,7 +39,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('students.index'));
     }
 
     public function showRegister(): View
@@ -66,7 +66,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Your account is ready.');
+        return redirect()->route('students.index')->with('success', 'Your account is ready.');
     }
 
     public function logout(Request $request): RedirectResponse
