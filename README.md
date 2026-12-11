@@ -85,3 +85,11 @@ Copy the generated value to `TRAINING_API_TOKEN` in `.env`, then refresh cached 
 | POST, DELETE | `/api/students/{student}/courses/{course}` | Enroll or unenroll a student |
 
 For example, list courses with `curl -H "Authorization: Bearer $TRAINING_API_TOKEN" http://127.0.0.1:8000/api/courses`.
+
+## Workshop 5 search and pagination
+
+The course catalogue uses a debounced Fetch request to search course names without reloading the page. Regular users can search only their own courses; administrators can search every course. The student directory loads its first page and later results from `/students/data`, which returns JSON for a ten-record page. Searching students covers name, email, and phone and always starts at page one. Both interfaces cancel an older request when a new search begins and display a message when a request fails.
+
+The data routes are declared before their resource routes in `routes/web.php` so Laravel treats `/courses/search` and `/students/data` as fixed paths. API resource route names use an `api.` prefix to avoid collisions with website route names. The page JavaScript is in `public/js/workshop5.js`; its Blade templates are `resources/views/courses/index.blade.php` and `resources/views/students/index.blade.php`.
+
+After switching to the `Workshop5` branch, start the website from this directory with `php artisan migrate` and `php artisan serve`, then open `http://127.0.0.1:8000`. The Workshop 5 JavaScript is served directly from `public/js`, so this web flow does not need the Vite development server. Run the feature checks with `php artisan test`.

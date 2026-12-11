@@ -6,26 +6,60 @@ use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class StudentController extends Controller
 {
-    public function index(Request $request)
+    public function index(): View
     {
-        $students = Student::query()->withCount(['courses' => function ($query) use ($request) {
-            if ($request->user()->role !== 'admin') {
-                $query->where('courses.user_id', $request->user()->id);
-            }
-        }])
-            ->when($request->string('search')->trim()->value(), function ($query, $search) {
+        return view('students.index');
+    }
+
+    public function data(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+        $perPage = 10;
+
+        $query = Student::query()
+            ->withCount(['courses' => function ($query) use ($request) {
+                if ($request->user()->role !== 'admin') {
+                    $query->where('courses.user_id', $request->user()->id);
+                }
+            }])
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
-            })
-            ->latest()->paginate(10)->withQueryString();
+            });
 
-        return view('students.index', compact('students'));
+        $total = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $currentPage = min((int) ($filters['page'] ?? 1), $lastPage);
+        $students = $query->latest()
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
+            ->get(['id', 'name', 'email', 'phone', 'date_of_birth', 'created_at']);
+
+        return response()->json([
+            'students' => $students->map(fn (Student $student) => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
+                'phone' => $student->phone,
+                'courses_count' => $student->courses_count,
+                'date_of_birth' => $student->date_of_birth?->format('M j, Y') ?? '—',
+                'created_at' => $student->created_at?->format('M j, Y'),
+            ]),
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
+            'total' => $total,
+        ]);
     }
 
     public function create()

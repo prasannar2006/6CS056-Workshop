@@ -79,7 +79,7 @@ it('allows an administrator to see and manage every course and student', functio
     $this->get("/courses/{$course->id}")->assertOk();
     $this->put("/courses/{$course->id}", workshop4CourseData(['name' => 'Admin updated']))
         ->assertRedirect(route('courses.show', $course));
-    $this->get('/students')->assertOk()->assertSee('Shared Student');
+    $this->get('/students')->assertOk()->assertSee('student-table-body')->assertDontSee('Shared Student');
     $this->get("/students/{$student->id}")->assertOk();
 });
 

@@ -28,6 +28,28 @@ class CourseController extends Controller
         return view('courses.index', compact('courses'));
     }
 
+    public function search(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'difficulty' => ['nullable', 'in:Easy,Medium,Hard'],
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+        $user = $request->user();
+        $search = trim($filters['search'] ?? '');
+
+        $courses = Course::query()
+            ->when($user->role !== 'admin', fn ($query) => $query->where('user_id', $user->id))
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when(isset($filters['difficulty']), fn ($query) => $query->where('difficulty', $filters['difficulty']))
+            ->when(isset($filters['status']), fn ($query) => $query->where('is_active', $filters['status'] === 'active'))
+            ->withCount('students')
+            ->orderBy('name')
+            ->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active']);
+
+        return response()->json(['courses' => $courses]);
+    }
+
     public function create()
     {
         return view('courses.create', ['course' => new Course]);
