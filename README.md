@@ -79,3 +79,11 @@ The API uses separate Form Request classes for input validation and API Resource
 | POST, DELETE | `/api/students/{student}/courses/{course}` | Enroll or unenroll a student |
 
 Use `php artisan route:list --path=api` to see the registered API routes. Example requests, validation rules, response codes, and the Postman testing steps are in [`docs/workshop-3-api.md`](docs/workshop-3-api.md).
+
+## Workshop 5 search and pagination
+
+The course catalogue uses a debounced Fetch request to search course names without reloading the page. Regular users can search only their own courses; administrators can search every course. The student directory loads its first page and later results from `/students/data`, which returns JSON for a ten-record page. Searching students covers name, email, and phone and always starts at page one. Both interfaces cancel an older request when a new search begins and display a message when a request fails.
+
+The data routes are declared before their resource routes in `routes/web.php` so Laravel treats `/courses/search` and `/students/data` as fixed paths. API resource route names use an `api.` prefix to avoid collisions with website route names. The page JavaScript is in `public/js/workshop5.js`; its Blade templates are `resources/views/courses/index.blade.php` and `resources/views/students/index.blade.php`.
+
+After switching to the `Workshop5` branch, start the website from this directory with `php artisan migrate` and `php artisan serve`, then open `http://127.0.0.1:8000`. The Workshop 5 JavaScript is served directly from `public/js`, so this web flow does not need the Vite development server. Run the feature checks with `php artisan test`.

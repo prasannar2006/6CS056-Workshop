@@ -44,6 +44,7 @@
         stopCamera();
         document.title = next.title;
         document.body.innerHTML = next.body.innerHTML;
+        window.dispatchEvent(new Event('workshop:page-rendered'));
         if (push) history.pushState({}, '', response.url);
         window.scrollTo(0, 0);
     };
@@ -125,5 +126,6 @@
     window.addEventListener('pagehide', stopCamera);
 })();
 </script>
+<script src="{{ asset('js/workshop5.js') }}" defer></script>
 </body>
 </html>
